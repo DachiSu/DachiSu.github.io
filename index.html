@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dachi Sulava, AI developer</title>
+<meta name="description" content="Dachi Sulava builds AI tools with Claude: EdGe, a voice-driven AI command center, a prop trader app in development, and AI tools for clients. Five years of U.S. Air Force IT.">
+<meta property="og:title" content="Dachi Sulava, AI developer">
+<meta property="og:description" content="AI agents, voice and automation, built with Claude and kept running.">
+<meta property="og:image" content="https://dachisu.github.io/assets/edge-command-center.webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090a'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='16' text-anchor='middle' fill='%231faf6a'%3EDS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #08090a; --surface: #0e1011; --surface-2: #141618;
+    --ink: #ededed; --ink-2: #a1a1a1; --ink-mute: #7a7a7a;
+    --line: rgba(255,255,255,.07); --line-2: rgba(255,255,255,.12);
+    --accent: #1faf6a; --accent-ink: #4fd394; --accent-soft: rgba(31,175,106,.12);
+    --amber: #d9a441;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --wrap: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .caret { animation: none !important; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent-ink); text-underline-offset: 3px; }
+  a:hover { color: #7fe3b2; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 4px; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #04130b; padding: 8px 12px; border-radius: 6px; z-index: 50; }
+  .skip:focus { left: 12px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+
+  /* Top bar: name, command bar, two direct actions */
+  .bar { position: sticky; top: 0; z-index: 20; background: rgba(8,9,10,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; gap: 20px; height: 60px; }
+  .who { font-weight: 600; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); text-decoration: none; }
+  .cmd { flex: 1; max-width: 520px; margin: 0 auto; position: relative; }
+  .cmd input { width: 100%; height: 38px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 9px; color: var(--ink); font: 500 14px var(--mono); padding: 0 92px 0 36px; letter-spacing: .02em; }
+  .cmd input::placeholder { color: var(--ink-mute); font-family: var(--sans); letter-spacing: 0; }
+  .cmd input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .cmd .prompt { position: absolute; left: 13px; top: 9px; font: 500 14px var(--mono); color: var(--accent-ink); }
+  .cmd kbd { position: absolute; right: 10px; top: 8px; font: 500 12px var(--mono); color: var(--ink-mute); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; }
+  .cmd .msg { position: absolute; left: 0; top: 46px; font-size: 13px; color: var(--amber); }
+  .cmd .msg:not(:empty) { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: 7px; padding: 6px 10px; }
+  .bar nav { display: flex; gap: 18px; font-size: 14px; white-space: nowrap; }
+  .bar nav a { color: var(--ink-2); text-decoration: none; }
+  .bar nav a:hover { color: var(--ink); }
+
+  /* Ticker tape of receipts */
+  .tape { border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .tape::-webkit-scrollbar { display: none; }
+  .tape ul { display: flex; margin: 0 auto; padding: 0 28px; list-style: none; max-width: var(--wrap); }
+  .tape li { display: flex; align-items: baseline; gap: 8px; padding: 11px 16px; border-right: 1px solid var(--line); white-space: nowrap; font-size: 13px; color: var(--ink-2); }
+  .tape li:first-child { padding-left: 0; }
+  .tape li:last-child { border-right: 0; }
+  .tape b { font: 500 14px var(--mono); color: var(--accent-ink); }
+
+  /* Hero */
+  .hero { padding-top: 72px; padding-bottom: 40px; }
+  .hero .status { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); margin: 0 0 22px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); flex: none; }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 0 4px rgba(217,164,65,.14); }
+  h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.035em; font-weight: 600; margin: 0; max-width: 19ch; text-wrap: balance; }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 62ch; margin: 24px 0 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 9px; font-weight: 500; font-size: 15px; text-decoration: none; border: 1px solid var(--line-2); color: var(--ink); background: var(--surface); }
+  .btn:hover { border-color: var(--ink-mute); color: var(--ink); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #04130b; }
+  .btn.primary:hover { background: #29c47b; color: #04130b; }
+  .shot { margin: 52px 0 0; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .shot img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: 13px; color: var(--ink-mute); padding: 10px 14px; border-top: 1px solid var(--line); }
+
+  /* Screens (sections). The function code is the section's address. */
+  .screen { padding-top: 72px; padding-bottom: 8px; border-top: 1px solid var(--line); margin-top: 48px; }
+  .head { display: grid; grid-template-columns: 92px 1fr auto; gap: 0 20px; align-items: baseline; }
+  .code { font: 500 13px var(--mono); color: var(--accent-ink); background: var(--accent-soft); border: 1px solid rgba(31,175,106,.3); border-radius: 6px; padding: 3px 8px; justify-self: start; letter-spacing: .04em; text-decoration: none; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.025em; line-height: 1.12; font-weight: 600; margin: 0; }
+  .when { font-size: 14px; color: var(--ink-mute); white-space: nowrap; }
+  .body { margin-left: 112px; }
+  .body > p:not([class]) { max-width: 64ch; color: var(--ink-2); font-size: 18px; margin: 18px 0 0; }
+  .facts { list-style: none; padding: 0; margin: 26px 0 0; max-width: 72ch; }
+  .facts li { position: relative; padding: 11px 0 11px 22px; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .facts li::before { content: ""; position: absolute; left: 2px; top: 22px; width: 8px; height: 1px; background: var(--accent); }
+  .facts li:last-child { border-bottom: 0; }
+  .num { font-family: var(--mono); font-weight: 500; color: var(--accent-ink); white-space: nowrap; }
+  .tags { margin: 20px 0 0; color: var(--ink-mute); font: 400 13px var(--mono); }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 32px 0 0; }
+  .gallery figure { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+  .gallery img { display: block; width: 100%; height: auto; }
+  .gallery a { display: block; }
+  .gallery a:hover img { opacity: .85; }
+  .gallery .wide { grid-column: 1 / -1; }
+  .body h3.sub { font-size: 22px; font-weight: 600; letter-spacing: -.015em; line-height: 1.25; margin: 48px 0 0; max-width: 40ch; }
+  .more { display: inline-block; margin: 22px 0 0; font-size: 15px; }
+  .note { font-size: 14px; color: var(--ink-mute); margin: 18px 0 0; max-width: 64ch; }
+
+  .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin: 28px 0 0; }
+  .stack h3 { font-size: 15px; font-weight: 600; margin: 0 0 10px; color: var(--ink); }
+  .stack p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+  .contact { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 0; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 96px; padding: 28px 0 40px; color: var(--ink-mute); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .caret { display: inline-block; width: 8px; height: 1.05em; background: var(--accent); vertical-align: -2px; margin-left: 6px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .bar nav { display: none; }
+    .head { grid-template-columns: 1fr; gap: 10px; }
+    .when { white-space: normal; }
+    .body { margin-left: 0; }
+    .gallery, .stack { grid-template-columns: 1fr; }
+    .screen { padding-top: 56px; margin-top: 40px; }
+  }
+  @media (max-width: 1120px) { .tape { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); } }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .wrap, .tape ul { padding: 0 18px; }
+    .bar .wrap { gap: 12px; }
+    .who { display: none; }
+    .cmd kbd { display: none; }
+    .cmd input { padding-right: 12px; }
+    footer span:last-child { display: none; }
+    .hero { padding-top: 48px; }
+    .lede { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="who" href="#top">Dachi Sulava</a>
+    <form class="cmd" id="cmd" role="search" autocomplete="off">
+      <label for="code" class="prompt" aria-hidden="true">&gt;</label>
+      <input id="code" name="code" type="text" spellcheck="false" aria-label="Jump to a section by function code: EDGE, APP, FIRM, ALLOC, NANI, ZIVA, USAF, STACK, CV or MAIL" placeholder="Type a code: EDGE, APP, FIRM, NANI">
+      <kbd>/</kbd>
+      <span class="msg" id="cmd-msg" role="status" aria-live="polite"></span>
+    </form>
+    <nav aria-label="Quick links">
+      <a href="assets/Dachi_Sulava_Resume.pdf">Resume</a>
+      <a href="mailto:dachisulava2@gmail.com">Email</a>
+      <a href="https://github.com/DachiSu">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="tape" aria-label="Numbers from my work">
+  <ul>
+    <li><b>12+</b>agent tools</li>
+    <li><b>0.3 s</b>voice navigation</li>
+    <li><b>18</b>defects fixed</li>
+    <li><b>30 to 1 min</b>questionnaire</li>
+    <li><b>2,000+</b>redaction tool users</li>
+    <li><b>11,000</b>devices scanned</li>
+  </ul>
+</div>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <p class="status"><span class="dot" aria-hidden="true"></span>Open to AI developer, AI enablement and automation roles, New York City area</p>
+    <h1>I build AI tools with Claude and keep them running.<span class="caret" aria-hidden="true"></span></h1>
+    <p class="lede">I'm Dachi Sulava, an AI developer and co-founder of Edge Capital Research. I spent five years in the
+      U.S. Air Force keeping computers, networks and accounts working for thousands of people, and I'm currently at
+      Ziva Tech Solutions on a SkillBridge internship, building AI tools for the team and its clients. I build agents,
+      voice interfaces and automations, and I still run the operations side myself: access control, backups,
+      monitoring, and a code review before anything ships.</p>
+    <div class="actions">
+      <a class="btn primary" href="assets/Dachi_Sulava_Resume.pdf">Download resume (PDF)</a>
+      <a class="btn" href="mailto:dachisulava2@gmail.com">Email me</a>
+    </div>
+    <figure class="shot">
+      <img src="assets/edge-command-center.webp" width="1584" height="805" alt="EdGe Command Center: a live NQ futures chart, the key levels panel and the EdGe AI question box, in a dark terminal layout">
+      <figcaption>EdGe, the AI command center I built, captured from the running app. Account figures, key levels and engine notes are blurred.</figcaption>
+    </figure>
+  </section>
+
+  <section class="screen wrap" id="edge" aria-labelledby="edge-h">
+    <div class="head">
+      <a class="code" href="#edge">EDGE</a>
+      <h2 id="edge-h">EdGe, an AI command center for trading research</h2>
+      <span class="when">2025 to now, Edge Capital Research</span>
+    </div>
+    <div class="body">
+      <p>A self-hosted, Bloomberg-style terminal with a Claude agent and two-way voice built in. It brings live futures
+        data, news, an economic calendar, options and correlation views into one place. You can ask it anything by text or
+        voice, and it answers, opens any screen or writes a report.</p>
+      <ul class="facts">
+        <li>A Claude agent with <span class="num">12+</span> typed tools that query live data, read the codebase, write reports and drive the interface, with cached system prompts for speed and cost.</li>
+        <li>Push-to-talk from any screen. I traced the voice delays one at a time and got navigation from <span class="num">12-18 s</span> to about <span class="num">0.3 s</span>.</li>
+        <li>Live trade data from an undocumented, token-authenticated REST API, and a rules engine that tracks drawdown against account limits in real time.</li>
+        <li>Token-gated API with constant-time checks, a read-only gateway to the trading engine, a watchdog, nightly backups and push alerts over a private network.</li>
+        <li>A multi-agent adversarial code review found <span class="num">18</span> real defects, including race conditions and an auth information leak. All 18 were fixed and checked.</li>
+      </ul>
+      <p class="tags">Python, FastAPI, React, Vite, Claude API, ElevenLabs, Tailscale</p>
+      <div class="gallery">
+        <figure><a href="assets/edge-ai.webp"><img src="assets/edge-ai.webp" width="1584" height="805" loading="lazy" alt="EdGe AI screen: ask by text or voice, with suggested questions and voice settings"></a></figure>
+        <figure><a href="assets/edge-world-markets.webp"><img src="assets/edge-world-markets.webp" width="1584" height="805" loading="lazy" alt="World Markets screen: equity futures, rates, currencies, volatility and a globe of market hours"></a></figure>
+        <figure><a href="assets/edge-correlation.webp"><img src="assets/edge-correlation.webp" width="1584" height="805" loading="lazy" alt="Correlation screen: a matrix of NQ, ES, YM and gold with a plain-English read"></a></figure>
+        <figure><a href="assets/edge-options-gamma.webp"><img src="assets/edge-options-gamma.webp" width="1584" height="805" loading="lazy" alt="Options and Gamma screen: gamma walls by strike and unusual options activity"></a></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="app" aria-labelledby="app-h">
+    <div class="head">
+      <a class="code" href="#app">APP</a>
+      <h2 id="app-h">A prop trader app, in development</h2>
+      <span class="when"><span class="dot amber" aria-hidden="true" style="display:inline-block;margin-right:8px;vertical-align:1px"></span>With my co-founder</span>
+    </div>
+    <div class="body">
+      <p>Prop traders often run 5 accounts, sometimes 20 to 40, across several firms, and every firm has its own drawdown,
+        daily loss and consistency rules. We were prop traders ourselves and watched accounts get lost to hidden rules,
+        skipped journaling and forced trades. This app watches every account against its firm's rules and lets traders
+        prove their record with broker-verified trades. It's planned for web, iPhone and iPad, and Mac and Windows.</p>
+      <ul class="facts">
+        <li>Each account shows Safe, Caution, At risk or Breached, the money left before the floor, and a health score that explains where the points went.</li>
+        <li>A trade journal with rule warnings, and an optional AI coach that asks first and shows exactly what data it sends.</li>
+        <li>A community where posts carry broker-verified trades, so reputation comes from real records, not screenshots.</li>
+        <li>An <span class="num">84</span>-screen product spec and a clickable prototype that passed <span class="num">4</span> rounds of scripted QA in light and dark themes, with <span class="num">39</span> fixes, plus automated checks for clipped text on iPhone and iPad.</li>
+      </ul>
+      <p class="tags">Product design, prototyping, scripted QA, iOS and iPadOS layouts, Claude Code</p>
+      <div class="gallery">
+        <figure><a href="assets/app-health.webp"><img src="assets/app-health.webp" width="1600" height="1000" loading="lazy" alt="Health score screen: a demo account scores 31 out of 100, with drawdown, rule compliance and size consistency explained"></a></figure>
+        <figure><a href="assets/app-journal.webp"><img src="assets/app-journal.webp" width="1600" height="1000" loading="lazy" alt="Journal screen: a November calendar of daily results with rule warnings"></a></figure>
+        <figure><a href="assets/app-community.webp"><img src="assets/app-community.webp" width="1600" height="1000" loading="lazy" alt="Community feed: posts marked broker-verified, with the verified trade attached"></a></figure>
+        <figure><a href="assets/app-coach.webp"><img src="assets/app-coach.webp" width="1600" height="1000" loading="lazy" alt="AI coach screen: asks before turning on and lists what data is and is not sent"></a></figure>
+        <figure class="wide"><a href="assets/app-ios.webp"><img src="assets/app-ios.webp" width="1600" height="1100" loading="lazy" alt="The app on iPhone and iPad: accounts that need attention, and one account's detail"></a></figure>
+      </div>
+      <p class="note">Screens from the prototype. Every name and number in them is demo data. "Edge" is a working name.</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="firm" aria-labelledby="firm-h">
+    <div class="head">
+      <a class="code" href="#firm">FIRM</a>
+      <h2 id="firm-h">FirmDesk, a private AI assistant for tax firms</h2>
+      <span class="when">Oct 2026, side project</span>
+    </div>
+    <div class="body">
+      <p>Built for accounting and tax firms of 10 to 100 people. FirmDesk drafts client letters in the firm's own voice,
+        explains IRS and state notices and drafts the reply, answers staff questions from the firm's own procedures, and
+        writes the information security plan every tax preparer must keep. It runs on the firm's own machine, and nothing
+        that identifies a client reaches the AI model.</p>
+      <ul class="facts">
+        <li>Before any text leaves the machine, a gate swaps names, Social Security numbers, EINs, account numbers, addresses and more for placeholders. The real values go back in locally when the answer returns.</li>
+        <li>An AI use log records who used which feature, which model, how many identifiers were protected and what it cost. It stores counts, never content.</li>
+        <li>Roles, two-step sign-in, encryption at rest and a tamper-evident audit log, covered by <span class="num">138</span> automated tests.</li>
+      </ul>
+      <p class="tags">Python, Claude API, Pydantic, cryptography, python-docx</p>
+      <div class="gallery">
+        <figure><a href="assets/firmdesk-draft.webp"><img src="assets/firmdesk-draft.webp" width="1576" height="824" loading="lazy" alt="New draft screen: pick a client email or letter, and a panel shows what the gate will protect before anything is sent"></a></figure>
+        <figure><a href="assets/firmdesk-library.webp"><img src="assets/firmdesk-library.webp" width="1576" height="824" loading="lazy" alt="Library screen: the firm profile and a letterhead preview written in the firm's voice"></a></figure>
+        <figure><a href="assets/firmdesk-policy.webp"><img src="assets/firmdesk-policy.webp" width="1576" height="824" loading="lazy" alt="Security plan screen: a questionnaire that generates the firm's written information security plan"></a></figure>
+        <figure><a href="assets/firmdesk-login.webp"><img src="assets/firmdesk-login.webp" width="1576" height="824" loading="lazy" alt="Sign-in screen: nothing about a client reaches the AI model"></a></figure>
+      </div>
+      <p class="note">Screens use a fictional firm, Northgate Tax &amp; Advisory.</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="alloc" aria-labelledby="alloc-h">
+    <div class="head">
+      <a class="code" href="#alloc">ALLOC</a>
+      <h2 id="alloc-h">Allocate, a facilities budget optimizer</h2>
+      <span class="when">Oct to Nov 2026, side project</span>
+    </div>
+    <div class="body">
+      <p>Enter a budget and the repairs, replacements and compliance items across your buildings, and Allocate returns the
+        plan that buys the most risk reduction for the money, with a reason next to every line. It's built for facilities
+        directors, school business managers and the boards they answer to.</p>
+      <ul class="facts">
+        <li>An integer program (SciPy's HiGHS solver) picks which needs to fund and in which year, scoring risk avoided, condition gained, savings, compliance and the cost of waiting.</li>
+        <li>Every line says in plain words why it was funded or not, and what waiting a year would add to the bill.</li>
+        <li>A budget sweep and side-by-side scenarios show what extra money buys.</li>
+        <li>A board report in Word, CSV and Markdown. Claude writes the summary when an API key is set, and templates write it when one isn't. <span class="num">281</span> automated tests.</li>
+      </ul>
+      <p class="tags">Python, SciPy (HiGHS), NumPy, Claude API, python-docx</p>
+      <div class="gallery">
+        <figure><a href="assets/allocate-plan.webp"><img src="assets/allocate-plan.webp" width="1376" height="1108" loading="lazy" alt="Plan the budget screen: 29 needs funded, 62 percent risk reduction, spend by system and by building"></a></figure>
+        <figure><a href="assets/allocate-report.webp"><img src="assets/allocate-report.webp" width="1376" height="1108" loading="lazy" alt="Board report screen: executive narrative, an Ask why box and the plan at a glance"></a></figure>
+        <figure><a href="assets/allocate-sweep.webp"><img src="assets/allocate-sweep.webp" width="1376" height="1108" loading="lazy" alt="Budget sweep: risk reduction and needs funded at eleven budget levels around the entered budget"></a></figure>
+        <figure><a href="assets/allocate-need.webp"><img src="assets/allocate-need.webp" width="1376" height="1108" loading="lazy" alt="One need opened: why it was funded in year 1, its cost, condition, failure chance and deadline"></a></figure>
+      </div>
+      <p class="note">Screens use fictional demo portfolios.</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="nani" aria-labelledby="nani-h">
+    <div class="head">
+      <a class="code" href="#nani">NANI</a>
+      <h2 id="nani-h">Nani Design, a 3D interior design studio</h2>
+      <span class="when">Oct 2026, desktop app</span>
+    </div>
+    <div class="body">
+      <p>Pick a room or a whole apartment, furnish it with scanned 3D models, cover every surface with scanned materials,
+        light it with captured skies, then walk through it or render a photo-real still.</p>
+      <ul class="facts">
+        <li>The live view has bounced light, reflections and anti-aliasing. Photo mode path-traces on the GPU and cleans the image with an AI denoiser, so a photo takes seconds.</li>
+        <li>A mood board: drop in pictures of a sofa, a rug or a paint chip, Claude tags what each one is, and the app proposes room layouts.</li>
+        <li>First-person walk mode, and a present mode that records a slow orbit framed for 9:16 video.</li>
+        <li><span class="num">90</span> models, <span class="num">56</span> materials and <span class="num">12</span> skies, all from free CC0 libraries (Poly Haven and ambientCG).</li>
+      </ul>
+      <p class="tags">JavaScript, three.js, WebGPU, three-gpu-pathtracer, Electron, Claude API</p>
+      <div class="gallery">
+        <figure class="wide"><a href="assets/nani-study.webp"><img src="assets/nani-study.webp" width="1484" height="921" loading="lazy" alt="A dark green study with a chandelier, desk and armchair, lit at night"></a></figure>
+        <figure><a href="assets/nani-apartment.webp"><img src="assets/nani-apartment.webp" width="1484" height="921" loading="lazy" alt="A furnished one-bedroom apartment seen from above with walls cut away"></a></figure>
+        <figure><a href="assets/nani-living.webp"><img src="assets/nani-living.webp" width="1484" height="921" loading="lazy" alt="A Japandi living room in design mode with the furniture library and sofa settings"></a></figure>
+        <figure><a href="assets/nani-evening.webp"><img src="assets/nani-evening.webp" width="1484" height="921" loading="lazy" alt="The same living room at golden hour with the light settings open"></a></figure>
+        <figure><a href="assets/nani-present.webp"><img src="assets/nani-present.webp" width="1484" height="921" loading="lazy" alt="Present mode: a slow orbit of the room with a caption card"></a></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="ziva" aria-labelledby="ziva-h">
+    <div class="head">
+      <a class="code" href="#ziva">ZIVA</a>
+      <h2 id="ziva-h">AI tools at Ziva Tech Solutions</h2>
+      <span class="when">Sep 2026 to now, SkillBridge internship</span>
+    </div>
+    <div class="body">
+      <p>I build AI tools with Claude for Ziva and its clients, and I talk to the people who will use them before I start.</p>
+
+      <h3 class="sub" id="aero">AeroShield, a cybersecurity posture program for a major U.S. airport</h3>
+      <p>One secured application with the tools a regulated organization needs to stay compliant and prove it:
+        continuous compliance against TSA requirements, NIST CSF 2.0, the CISA performance goals and PCI DSS,
+        configuration drift, risk with what-if, AI governance, tabletop exercises, an AI pre-screener and a redaction
+        assistant.</p>
+      <div class="gallery">
+        <figure class="wide"><a href="assets/aero-compliance.webp"><img src="assets/aero-compliance.webp" width="1576" height="824" loading="lazy" alt="Compliance screen: controls satisfied, a control map and the biggest gaps against TSA requirements"></a></figure>
+        <figure><a href="assets/aero-risks.webp"><img src="assets/aero-risks.webp" width="1576" height="824" loading="lazy" alt="Risks and mitigation: a likelihood by impact heat map, threat surface and a what-if panel"></a></figure>
+        <figure><a href="assets/aero-drift.webp"><img src="assets/aero-drift.webp" width="1576" height="824" loading="lazy" alt="Drift board: open, acknowledged, remediated and accepted deviations from the approved baseline"></a></figure>
+        <figure><a href="assets/aero-tabletop.webp"><img src="assets/aero-tabletop.webp" width="1576" height="824" loading="lazy" alt="Tabletop exercises: a library of incident scenarios such as ransomware reaching baggage handling"></a></figure>
+        <figure><a href="assets/aero-ai.webp"><img src="assets/aero-ai.webp" width="1576" height="824" loading="lazy" alt="AI governance: NIST AI RMF functions, pre-screening results and the inventory of AI systems"></a></figure>
+      </div>
+
+      <h3 class="sub" id="dap">Decision-as-a-Program</h3>
+      <p>A formal decision schema (objectives, options, constraints, assumptions, risks and bias checks as testable
+        objects) with a governed AI agent that interviews the people involved, builds the plan and runs reproducible
+        evaluations that show what would flip the decision. The output is a signer-ready decision package with a
+        hash-chained audit trail. I wrote the proposal and built the software for a U.S. Army SBIR solicitation; the
+        decision is pending.</p>
+      <div class="gallery">
+        <figure class="wide"><a href="assets/dap-hud.webp"><img src="assets/dap-hud.webp" width="1376" height="1074" loading="lazy" alt="Trade study screen in HUD style: margin, robustness, feasible options, fragile conditions and bias checks"></a></figure>
+        <figure><a href="assets/dap-home.webp"><img src="assets/dap-home.webp" width="1376" height="1108" loading="lazy" alt="Decision-as-a-Program home: decision packages, program cycles and how to read a package"></a></figure>
+        <figure><a href="assets/dap-whatif.webp"><img src="assets/dap-whatif.webp" width="1376" height="1074" loading="lazy" alt="What-if screen: move the weights or fail an assumption and watch the recommendation flip"></a></figure>
+        <figure><a href="assets/dap-graph.webp"><img src="assets/dap-graph.webp" width="1376" height="1074" loading="lazy" alt="Knowledge graph: candidate powertrains with their measured profiles"></a></figure>
+        <figure><a href="assets/dap-ledger.webp"><img src="assets/dap-ledger.webp" width="1376" height="1074" loading="lazy" alt="Audit ledger: every agent action on a hash chain"></a></figure>
+      </div>
+
+      <ul class="facts">
+        <li>A security questionnaire auto-fill tool that cuts about <span class="num">30</span> minutes of work to about <span class="num">1</span>.</li>
+        <li>An AI pre-screener and a budget analyzer. I demo the tools to client companies and taught <span class="num">5</span> people safe AI-assisted coding.</li>
+      </ul>
+      <p class="note">Screens use synthetic data. Client names stay confidential and are removed from every screen.</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="usaf" aria-labelledby="usaf-h">
+    <div class="head">
+      <a class="code" href="#usaf">USAF</a>
+      <h2 id="usaf-h">Air Force IT and automation</h2>
+      <span class="when">2021 to now, U.S. Air Force</span>
+    </div>
+    <div class="body">
+      <p>Five years of keeping computers, networks and accounts working, from Germany to Louisiana to Saudi Arabia,
+        and automating the work that repeats.</p>
+      <ul class="facts">
+        <li>A PowerShell compliance script, tested on a 10-computer lab and rolled out with SCCM, that scanned <span class="num">11,000</span> devices and cleared <span class="num">3,700</span> vulnerabilities across several bases.</li>
+        <li>An automated document redaction tool that <span class="num">2,000+</span> people used to share files safely with wider audiences.</li>
+        <li>A two-server Windows imaging system that imaged <span class="num">506</span> computers at 5x the speed, saving about 200 labor hours a year.</li>
+        <li>Priority IT support for <span class="num">101</span> senior leaders, including 10 generals, and video conferencing for NATO conferences attended by 50 generals and senior leaders.</li>
+        <li>Designed and taught a training program that certified <span class="num">284</span> people across 62 job roles.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="stack" aria-labelledby="stack-h">
+    <div class="head">
+      <a class="code" href="#stack">STACK</a>
+      <h2 id="stack-h">What I work with</h2>
+      <span class="when"></span>
+    </div>
+    <div class="body">
+      <div class="stack">
+        <div><h3>AI</h3><p>Claude, Claude API, Claude Code, agents with typed tools, MCP servers, prompt caching, ElevenLabs voice, ChatGPT, Gemini</p></div>
+        <div><h3>Building</h3><p>Python, FastAPI, React, Vite, JavaScript, three.js, WebGPU, Electron, SciPy, PowerShell, REST APIs, SQLite, Docker, GitHub</p></div>
+        <div><h3>Systems and security</h3><p>Microsoft Intune, Active Directory and Entra ID, Microsoft 365, Google Workspace, Azure, AWS, SCCM, Windows Server, CompTIA Security+</p></div>
+      </div>
+      <p class="note">Outside of code: MMA and weightlifting.</p>
+    </div>
+  </section>
+
+  <section class="screen wrap" id="mail" aria-labelledby="mail-h">
+    <div class="head">
+      <a class="code" href="#mail">MAIL</a>
+      <h2 id="mail-h">Get in touch</h2>
+      <span class="when"></span>
+    </div>
+    <div class="body">
+      <p>I'm looking for AI developer, AI enablement and automation roles in the New York City area. Email is the
+        fastest way to reach me.</p>
+      <div class="contact">
+        <a class="btn primary" href="mailto:dachisulava2@gmail.com">dachisulava2@gmail.com</a>
+        <a class="btn" href="assets/Dachi_Sulava_Resume.pdf" id="cv">Resume (PDF)</a>
+        <a class="btn" href="https://github.com/DachiSu">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Dachi Sulava, New York City area</span>
+    <span>Press / and type a code to jump around</span>
+  </div>
+</footer>
+
+<script>
+  // Function codes, like EdGe: type one and press Enter to jump there.
+  const CODES = { EDGE: "#edge", APP: "#app", FIRM: "#firm", FIRMDESK: "#firm", ALLOC: "#alloc", ALLOCATE: "#alloc", NANI: "#nani", ZIVA: "#ziva", AERO: "#aero", AEROSHIELD: "#aero", DAP: "#dap", DECISION: "#dap", USAF: "#usaf", STACK: "#stack", MAIL: "#mail",
+                  CONTACT: "#mail", EMAIL: "#mail", HOME: "#top", TOP: "#top", CV: "resume", RESUME: "resume" };
+  const form = document.getElementById("cmd"), input = document.getElementById("code"), msg = document.getElementById("cmd-msg");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const key = input.value.trim().toUpperCase(), target = CODES[key];
+    if (!target) { msg.textContent = key ? `No code "${key}". Try EDGE, APP, FIRM, ALLOC, NANI, ZIVA, USAF, STACK, CV or MAIL.` : ""; return; }
+    msg.textContent = "";
+    input.value = "";
+    if (target === "resume") { window.location.href = "assets/Dachi_Sulava_Resume.pdf"; return; }
+    const el = document.querySelector(target);
+    el.scrollIntoView();
+    history.replaceState(null, "", target);
+    (el.querySelector(".code") || el).focus({ preventScroll: true });
+  });
+  input.addEventListener("input", () => { msg.textContent = ""; });
+  document.addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (!typing && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"))) { e.preventDefault(); input.focus(); }
+    if (e.key === "Escape" && document.activeElement === input) { input.value = ""; msg.textContent = ""; input.blur(); }
+  });
+</script>
+</body>
+</html>
