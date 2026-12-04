@@ -50,15 +50,6 @@
   .bar nav a { color: var(--ink-2); text-decoration: none; }
   .bar nav a:hover { color: var(--ink); }
 
-  /* Ticker tape of receipts */
-  .tape { border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-  .tape::-webkit-scrollbar { display: none; }
-  .tape ul { display: flex; margin: 0 auto; padding: 0 28px; list-style: none; max-width: var(--wrap); }
-  .tape li { display: flex; align-items: baseline; gap: 8px; padding: 11px 16px; border-right: 1px solid var(--line); white-space: nowrap; font-size: 13px; color: var(--ink-2); }
-  .tape li:first-child { padding-left: 0; }
-  .tape li:last-child { border-right: 0; }
-  .tape b { font: 500 14px var(--mono); color: var(--accent-ink); }
-
   /* Hero */
   .hero { padding-top: 72px; padding-bottom: 40px; }
   .hero .status { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); margin: 0 0 22px; }
@@ -117,10 +108,9 @@
     .gallery, .stack { grid-template-columns: 1fr; }
     .screen { padding-top: 56px; margin-top: 40px; }
   }
-  @media (max-width: 1120px) { .tape { -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); } }
   @media (max-width: 560px) {
     body { font-size: 16px; }
-    .wrap, .tape ul { padding: 0 18px; }
+    .wrap { padding: 0 18px; }
     .bar .wrap { gap: 12px; }
     .who { display: none; }
     .cmd kbd { display: none; }
@@ -151,16 +141,6 @@
   </div>
 </header>
 
-<div class="tape" aria-label="Numbers from my work">
-  <ul>
-    <li><b>5</b>sites restored</li>
-    <li><b>284</b>people certified</li>
-    <li><b>506</b>computers imaged</li>
-    <li><b>101</b>senior leaders supported</li>
-    <li><b>6</b>client companies demoed</li>
-    <li><b>419</b>automated tests</li>
-  </ul>
-</div>
 
 <main id="main">
   <section class="hero wrap" id="top">
